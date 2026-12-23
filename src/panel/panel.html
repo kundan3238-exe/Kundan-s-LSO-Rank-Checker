@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Kundan's LSO Rank Checker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img class="logo" src="../../icons/icon128.png" alt="AK logo" width="40" height="40">
+      <h1>Kundan's LSO Rank Checker</h1>
+    </div>
+    <p class="muted">Where does your business rank in Google's local results for each keyword?</p>
+  </header>
+
+  <section class="card">
+    <div class="field">
+      <label for="business">Business name (exact, as it appears on Google)</label>
+      <input id="business" type="text" autocomplete="off" placeholder="Smile Dental Clinic">
+    </div>
+    <div class="field">
+      <label for="keywords">Keywords, one per line (up to 50)</label>
+      <textarea id="keywords" rows="5" placeholder="dentist in ambazari&#10;dental clinic in ambazari&#10;best dentist near me"></textarea>
+    </div>
+    <div class="field"><label for="maxRank">Search down to position</label><input id="maxRank" type="number" min="3" max="60" value="20"></div>
+    <div class="actions">
+      <button id="run" class="primary">Check rankings</button>
+      <button id="stop" class="danger hidden">Stop</button>
+    </div>
+    <p id="notice" class="notice hidden" role="status"></p>
+    <p id="error" class="error hidden" role="alert"></p>
+  </section>
+
+  <section id="results" class="card hidden">
+    <div class="bar" aria-hidden="true"><div id="fill"></div></div>
+    <p id="progress" class="muted"></p>
+    <p id="step" class="muted small hidden"></p>
+    <ul id="summary" class="summary" aria-label="Summary"></ul>
+    <div class="scroll">
+      <table id="table">
+        <thead><tr><th>Maps Link</th><th>Business Name</th><th>Local Pack Rank</th><th>Keyword</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="actions">
+      <button id="copy" class="primary">Copy for Google Sheets</button>
+      <label class="check"><input id="withHeader" type="checkbox"> Include header row</label>
+      <button id="retry" class="hidden">Re-check failed</button>
+      <button id="summaryCopy">Copy summary</button>
+      <button id="clear">Clear</button>
+      <button id="diag" class="link" title="Copies technical details about what each page contained">Copy diagnostics</button>
+    </div>
+    <p class="muted small">Keywords are checked one after another in a single tab. A “-” means the business was not found within the chosen position. The name must match exactly (capitals, punctuation and spacing are ignored).</p>
+  </section>
+
+  <script src="panel.js"></script>
+</body>
+</html>
