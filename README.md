@@ -122,7 +122,7 @@ kundans-lso-rank-checker/
 
 ## Version
 
-**Current Version:** 1.8.1
+**Current Version:** 1.8.2
 
 ## Author
 
@@ -133,4 +133,5 @@ GitHub: [@kundan3238-exe](https://github.com/kundan3238-exe)
 ---
 
 If you find this project useful, consider giving the repository a ⭐.
+
 
