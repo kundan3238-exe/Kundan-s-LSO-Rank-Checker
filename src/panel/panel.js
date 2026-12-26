@@ -91,7 +91,7 @@
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       chrome.storage.local.set({
-        [STORE_KEY]: { business: $('business').value, keywords: $('keywords').value, maxRank: $('maxRank').value, runBusiness, rows },
+        [STORE_KEY]: { business: $('business').value, keywords: $('keywords').value, maxRank: $('maxRank').value, mapsOnly: $('mapsOnly').checked, runBusiness, rows },
       }).catch(() => {});
     }, 200);
   }
@@ -297,14 +297,35 @@
     step('reading the local pack…');
     const first = await callPage('pack', { business: cfg.business }, PACK_TIMEOUT_MS);
     if (!first.ok) throw new Error(first.error || 'Could not read the results page.');
-    if (typeof first.rank === 'number') return Object.assign(first, { source: 'pack' }); // found in the pack: no need for "More places"
+    if (typeof first.rank === 'number') return Object.assign(first, { source: 'pack' });
+
+    // Business not found in pack.
+    if (cfg.mapsOnly) {
+       const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(keyword)}`;
+       await navigate(maps, 'opening Maps…');
+       step(`looking for business in Maps (top ${cfg.maxRank})…`);
+       const res = await callPage('list', { business: cfg.business, maxRank: cfg.maxRank }, LIST_TIMEOUT_MS);
+       if (!res.ok) throw new Error(res.error || 'Could not read Maps.');
+       return Object.assign(res, { source: 'maps', packNames: first.packNames || [] });
+    }
 
     const more = GOOGLE_URL.test(first.moreHref || '') ? first.moreHref : localUrl(keyword);
     await navigate(more, 'not in the top 3, opening “More places”…');
     step(`looking down the list to position ${cfg.maxRank}…`);
     const second = await callPage('list', { business: cfg.business, maxRank: cfg.maxRank }, LIST_TIMEOUT_MS);
-    if (!second.ok) throw new Error(second.error || 'Could not read the results.');
-    return Object.assign(second, { source: 'list', packNames: first.packNames || [] });
+
+    if (second.ok && typeof second.rank === 'number') {
+        return Object.assign(second, { source: 'list', packNames: first.packNames || [] });
+    }
+
+    // Fallback: Still not found, check Maps
+    const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(keyword)}`;
+    await navigate(maps, 'not in “More places”, opening Maps…');
+    step(`looking for business in Maps (top ${cfg.maxRank})…`);
+    const mapsRes = await callPage('list', { business: cfg.business, maxRank: cfg.maxRank }, LIST_TIMEOUT_MS);
+
+    if (!mapsRes.ok) throw new Error(mapsRes.error || 'Could not read Maps.');
+    return Object.assign(mapsRes, { source: 'maps', packNames: first.packNames || [] });
   }
 
   async function checkKeyword(keyword, cfg) {
@@ -389,7 +410,7 @@
       indices = rows.map((_, i) => i);
       runBusiness = business;
     }
-    const cfg = { business, maxRank: clamp($('maxRank').value, 3, 60, 20) };
+    const cfg = { business, maxRank: clamp($('maxRank').value, 3, 60, 20), mapsOnly: $('mapsOnly').checked };
     $('maxRank').value = cfg.maxRank;
 
     running = true;
@@ -495,6 +516,7 @@
       $('business').value = saved.business || '';
       $('keywords').value = saved.keywords || '';
       $('maxRank').value = saved.maxRank || 20;
+      $('mapsOnly').checked = !!saved.mapsOnly;
       runBusiness = saved.runBusiness || saved.business || '';
       rows = (saved.rows || []).map((r) => (r.status === 'queued' || r.status === 'checking' ? { ...r, status: 'idle' } : r));
     }
@@ -506,6 +528,12 @@
     $('summaryCopy').addEventListener('click', copySummary);
     $('diag').addEventListener('click', copyDiagnostics);
     $('clear').addEventListener('click', () => { rows = []; render(); save(); });
+    $('reset').addEventListener('click', async () => {
+      if (confirm("Are you sure? This will clear all data and restart the extension.")) {
+        await chrome.storage.local.clear();
+        chrome.runtime.reload();
+      }
+    });
     render();
   }
 

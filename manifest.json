@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Kundan's LSO Rank Checker",
-  "version": "1.8.1",
+  "version": "1.8.2",
   "description": "Check where your business ranks in Google's local pack for many keywords at once.",
   "minimum_chrome_version": "116",
   "icons": {

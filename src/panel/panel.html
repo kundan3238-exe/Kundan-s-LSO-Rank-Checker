@@ -12,7 +12,6 @@
       <img class="logo" src="../../icons/icon128.png" alt="AK logo" width="40" height="40">
       <h1>Kundan's LSO Rank Checker</h1>
     </div>
-    <p class="muted">Where does your business rank in Google's local results for each keyword?</p>
   </header>
 
   <section class="card">
@@ -28,6 +27,7 @@
     <div class="actions">
       <button id="run" class="primary">Check rankings</button>
       <button id="stop" class="danger hidden">Stop</button>
+      <label class="check"><input id="mapsOnly" type="checkbox"> Maps ranking only</label>
     </div>
     <p id="notice" class="notice hidden" role="status"></p>
     <p id="error" class="error hidden" role="alert"></p>
@@ -50,6 +50,7 @@
       <button id="retry" class="hidden">Re-check failed</button>
       <button id="summaryCopy">Copy summary</button>
       <button id="clear">Clear</button>
+      <button id="reset" class="danger">Hard Reset</button>
       <button id="diag" class="link" title="Copies technical details about what each page contained">Copy diagnostics</button>
     </div>
     <p class="muted small">Keywords are checked one after another in a single tab. A “-” means the business was not found within the chosen position. The name must match exactly (capitals, punctuation and spacing are ignored).</p>
